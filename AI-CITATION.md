@@ -16,3 +16,5 @@ Codex drafted the implementation in `gosort.go` from the assignment and checked 
 
 - `ChunkCount` finds the ceiling of the square root using integer comparisons, avoiding overflow at the largest `int` values.
 - `SplitChunks` divides the input into balanced consecutive views. `MergeTwo` walks the two sorted inputs, and `MergeAll` combines adjacent halves to keep merging efficient for large inputs.
+- `SortChunks` starts one goroutine for each chunk and waits for every call to finish. `ConcurrentSort` copies the input first because the chunks share the backing array they came from.
+- `ParseNumbers` trims each line and keeps its original index for reporting the first invalid integer.

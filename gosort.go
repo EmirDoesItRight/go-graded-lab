@@ -3,6 +3,13 @@
 
 package main
 
+import (
+	"fmt"
+	"strconv"
+	"strings"
+	"sync"
+)
+
 const (
 	StudentName    = "EmirZeki"
 	StudentSurname = "Sozer"
@@ -80,22 +87,44 @@ func MergeAll(chunks [][]int) []int {
 }
 
 // SortChunks calls sortFn on every chunk, each in its own goroutine,
-// and returns only after all of them have finished.                   (grade 8)
+// and returns only after all of them have finished.
+// AI (ChatGPT/Codex) prompt: complete the linked RTU lab. Adapted the lab's WaitGroup pattern.
 func SortChunks(chunks [][]int, sortFn func([]int)) {
-	// TODO
+	var wg sync.WaitGroup
+	wg.Add(len(chunks))
+	for _, chunk := range chunks {
+		go func(chunk []int) {
+			defer wg.Done()
+			sortFn(chunk)
+		}(chunk)
+	}
+	wg.Wait()
 }
 
-// ConcurrentSort returns a new sorted slice with the numbers from nums,
-// using ChunkCount, SplitChunks, SortChunks (with SortChunk) and MergeAll.
-// nums itself must not change.                                        (grade 9)
+// ConcurrentSort sorts a copy of nums by splitting, sorting, and merging chunks.
+// AI (ChatGPT/Codex) prompt: complete the linked RTU lab. Drafted the composition and input copy.
 func ConcurrentSort(nums []int) []int {
-	// TODO
-	return nil
+	working := append([]int(nil), nums...)
+	chunks := SplitChunks(working, ChunkCount(len(working)))
+	SortChunks(chunks, SortChunk)
+	return MergeAll(chunks)
 }
 
 // ParseNumbers reads one integer per line from text. Blank lines are
-// skipped. An invalid line returns an error that names its line number. (grade 10)
+// skipped. An invalid line returns an error that names its line number.
+// AI (ChatGPT/Codex) prompt: complete the linked RTU lab. Adapted the lab's line-parsing outline.
 func ParseNumbers(text string) ([]int, error) {
-	// TODO
-	return nil, nil
+	var numbers []int
+	for i, line := range strings.Split(text, "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
+		}
+		number, err := strconv.Atoi(line)
+		if err != nil {
+			return nil, fmt.Errorf("line %d: invalid integer %q", i+1, line)
+		}
+		numbers = append(numbers, number)
+	}
+	return numbers, nil
 }
